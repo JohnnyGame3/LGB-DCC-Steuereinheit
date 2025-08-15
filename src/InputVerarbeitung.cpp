@@ -52,6 +52,8 @@ bool EncoderButtonGedrueckt()
 // Funktion zur Initialisierung des Encoders
 void SetupEncoder()
 {
+  pinMode(ROTARY_ENCODER_A_PIN, INPUT_PULLUP);
+  pinMode(ROTARY_ENCODER_B_PIN, INPUT_PULLUP);
   rotaryEncoder.begin();  // Encoder starten
   rotaryEncoder.setup(readEncoderISR);  // Interrupt für den Encoder einrichten
   rotaryEncoder.setAcceleration(0);  // Beschleunigung für den Encoder setzen (Wert bestimmt die Reaktionsgeschwindigkeit)
@@ -100,175 +102,136 @@ bool DebounceTaster(int pin, int index)
   int nullpunkt = 2048 + offset; // Neuer Nullpunkt mit Offset
 
   
-  int PotiEinlesen(int pin)
+int PotiEinlesen(int pin)
+{
+  adcAttachPin(pin); // Stellt sicher, dass der ADC richtig genutzt wird
+  const int messungen = 10; // Anzahl der Messungen zur Mittelung
+  int summe = 0;
+  
+  for (int i = 0; i < messungen; i++) 
   {
-    adcAttachPin(pin); // Stellt sicher, dass der ADC richtig genutzt wird
-    const int messungen = 10; // Anzahl der Messungen zur Mittelung
-    int summe = 0;
-  
-    for (int i = 0; i < messungen; i++) 
-    {
-      summe += analogRead(pin);
-      delay(2); // Kurze Verzögerung, um Rauschen zu minimieren
-    }
-  
-    int potiWert = summe / messungen; // Mittelwert berechnen
-  
-    int speed;
-  
-    if (potiWert >= (nullpunkt - deadZone) && potiWert <= (nullpunkt + deadZone)) 
-    {
-      speed = 0;
-    } 
-    else if (potiWert > (nullpunkt + deadZone)) 
-    {
-      speed = map(potiWert, nullpunkt + deadZone, 4095, 0, -28);
-    }
-    else 
-    {
-      speed = map(potiWert, 0, nullpunkt - deadZone, 28, 0);
-    }
-  
-    return speed;
+    summe += analogRead(pin);
+    delay(2); // Kurze Verzögerung, um Rauschen zu minimieren
   }
   
+  int potiWert = summe / messungen; // Mittelwert berechnen
+  
+  int speed;
+  
+  if (potiWert >= (nullpunkt - deadZone) && potiWert <= (nullpunkt + deadZone)) 
+  {
+    speed = 0;
+  } 
+  else if (potiWert > (nullpunkt + deadZone)) 
+  {
+    speed = map(potiWert, nullpunkt + deadZone, 4095, 0, -28);
+  }
+  else 
+  {
+    speed = map(potiWert, 0, nullpunkt - deadZone, 28, 0);
+  }
+  
+  return speed;
+}
 
 
-// Erkennt die tastereingabe und sendet die neuen funktions/Geschw. Befehlle
+
+#pragma region // Loks Geschwindigkeit
+// Hilfsfunktion zum Setzen von Geschwindigkeit und Richtung
+void UpdateLok(int &geschwLok, bool &geschwLokAktiv, bool &lokRichtung, int lokAdresse[1], LOK &lok, int geschwAktuell) 
+{
+  if((geschwLok != geschwAktuell) && (geschwLokAktiv == true)) // Wenn die Eingestellte Geschwindigkeit sich verändert hat und die Lok Aktiv gewählt wurde
+  {
+    geschwLok = geschwAktuell;  // Setzt die Geschwindigkeit der Lok auf die Aktuelle geschwindigkeit
+    
+    if(geschwAktuell < 0)   // Wenn geschwindigkeit Kleiner 0 
+    {
+      geschwLok = (geschwLok * -1); // Entfernt das Minus der geschwindigkeit
+      lokRichtung = false;   // Setzt die richtung auf false (Rückwärts)
+    }
+    else if(geschwAktuell > 0)   // Wenn geschwindigkeit größer 0
+    {
+      lokRichtung = true;    // Setzt die richtung auf true (Vorwärts)
+    }
+    // Wenn geschwAktuell == 0 -> Richtung bleibt wie zuvor
+
+    lok.lok = lokAdresse[0]; // Legt die Adresse der Lok fest
+    lok.speed = geschwLok;
+    lok.richtung = lokRichtung;
+    SerialisierenUndSenden(lok);  // Daten der Lok senden
+    
+    geschwLok = geschwAktuell; // Setzt die Geschwindigkeit der Lok erneut auf die Aktuelle geschwindigkeit um evtl minus werte erneut zu setzen
+  }
+}
+  
+#pragma endregion
+
+#pragma region // Weichen
+// Hilfsfunktion für Weichen
+void ToggleWeiche(bool &zustand, WEICHE &weiche, int weicheAdresse, int taster, int debounceIndex) {
+  if(DebounceTaster(taster, debounceIndex)) {
+    zustand = !zustand;
+    weiche.weiche = weicheAdresse;   // Ändert die Adresse der Weiche
+    weiche.zustand = zustand;        // Ändert den Zustand
+    SerialisierenUndSenden(weiche);  // Daten senden
+    tasterBetaetigt = true;
+  }
+}
+#pragma endregion
+
+  #pragma region // Lok Funktion
+// Hilfsfunktion für Lok-Funktionen
+void ToggleLokFunktion(bool &zustand, LOK &lok, int lokArray[], int funktionIndex, int taster, int debounceIndex) {
+  if(DebounceTaster(taster, debounceIndex)) {
+    zustand = !zustand;
+    lok.lok = lokArray[0];          // Adresse der Lok
+    lok.funktion = lokArray[funktionIndex]; 
+    lok.zustand = zustand;          // Favorit/ Zusatz an/aus
+    SerialisierenUndSenden(lok);    // Daten senden
+    tasterBetaetigt = true;
+  }
+}
+#pragma endregion
+
+
+// Erkennt die Tastereingabe und sendet die neuen Funktions/Geschw. Befehle
 void EingabeErkennen()
 {
   geschwAktuell = PotiEinlesen(POTI); // Poti wert wird eingelesen und in -28 bis 28 umgewandelt
     
   #pragma region // Weichen
-    if(DebounceTaster(TASTER_W1, 0))    // Weiche 1
-    {
-      w1s = !w1s;
-      weiche1.weiche = weicheIntArray[w1]; // Ändert die Adresse der 1.Weiche 
-      weiche1.zustand = w1s;  // Ändert den Zustand der 1.Weiche
-      SerialisierenUndSenden(weiche1);  // Daten der ersten Weiche senden
-      tasterBetaetigt = true;
-    }
-    if(DebounceTaster(TASTER_W2, 1))    // Weiche 2
-    {
-      w2s = !w2s;
-      weiche2.weiche = weicheIntArray[w2]; // Ändert die Adresse der 2.Weiche
-      weiche2.zustand = w2s;  // Ändert den Zustand der 2.Weiche
-      SerialisierenUndSenden(weiche2);  // Daten der zweiten Weiche senden
-      tasterBetaetigt = true;
-    }
+  ToggleWeiche(w1s, weiche1, weicheIntArray[w1], TASTER_W1, 0);   // Weiche 1
+  ToggleWeiche(w2s, weiche2, weicheIntArray[w2], TASTER_W2, 1);   // Weiche 2
   #pragma endregion
 
   #pragma region // Lok 1 Funktion
-    if(DebounceTaster(TASTER_LOK1_F1, 2))    // Lok 1 Favorit 1 Schalten
-    {
-      l1F1s =!l1F1s;
-      lok1.lok = intArray[l1][0]; // Legt die Adresse der Lok fest
-      lok1.funktion = intArray[l1][1]; 
-      lok1.zustand = l1F1s; // Legt fest ob funktion Favorit 1 Ein oder aus ist 
-      SerialisierenUndSenden(lok1);  // Daten der ersten Lok senden
-      tasterBetaetigt = true;
-    }
-    if(DebounceTaster(TASTER_LOK1_F2, 3))    // Lok 1 Favorit 2 Schalten
-    {
-      l1F2s =!l1F2s;
-      lok1.lok = intArray[l1][0]; // Legt die Adresse der Lok fest
-      lok1.funktion = intArray[l1][2];
-      lok1.zustand = l1F2s; // Legt fest ob funktion Favorit 2 Ein oder aus ist 
-      SerialisierenUndSenden(lok1);  // Daten der ersten Lok senden
-      tasterBetaetigt = true;
-    }
-    if(DebounceTaster(TASTER_LOK1_Z, 4))     // Lok 1 Zusatz Schalten
-    {
-      l1Zs =!l1Zs;
-      lok1.lok = intArray[l1][0]; // Legt die Adresse der Lok fest
-      lok1.funktion = intArray[l1][l1z];
-      lok1.zustand = l1Zs;  // Legt fest ob funktion X(Zusatzfunktion) Ein oder aus ist       
-      SerialisierenUndSenden(lok1);  // Daten der ersten Lok senden
-      tasterBetaetigt = true;
-    }
+    ToggleLokFunktion(l1F1s, lok1, intArray[l1], 1, TASTER_LOK1_F1, 2); // Favorit 1
+    ToggleLokFunktion(l1F2s, lok1, intArray[l1], 2, TASTER_LOK1_F2, 3); // Favorit 2
+    ToggleLokFunktion(l1Zs,  lok1, intArray[l1], l1z, TASTER_LOK1_Z, 4); // Zusatz
+
     if(DebounceTaster(TASTER_LOK1_AKTIV, 5)) // Lok 1 Geschwindigkeit Aktivieren/Deaktivieren 
     {
       geschwLok1Aktiv = !geschwLok1Aktiv;
-
       tasterLokAktivGedrueckt = true;
     }
   #pragma endregion
 
   #pragma region // Lok 2 Funktion
-    if(DebounceTaster(TASTER_LOK2_F1, 6))    // Lok 2 Favorit 1 Schalten
-    {
-      l2F1s =!l2F1s;      
-      lok2.lok = intArray[l2][0]; // Legt die Adresse der Lok fest
-      lok2.funktion = intArray[l2][1];
-      lok2.zustand = l2F1s;
-      SerialisierenUndSenden(lok2);  // Daten der zweiten Lok senden
-      tasterBetaetigt = true;
-    }
-    if(DebounceTaster(TASTER_LOK2_F2, 7))    // Lok 2 Favorit 2 Schalten
-    {
-      l2F2s =!l2F2s;      
-      lok2.lok = intArray[l2][0]; // Legt die Adresse der Lok fest
-      lok2.funktion = intArray[l2][2];
-      lok2.zustand = l2F2s;
-      SerialisierenUndSenden(lok2);  // Daten der zweiten Lok senden
-      tasterBetaetigt = true;
-    }
-    if(DebounceTaster(TASTER_LOK2_Z, 8))     // Lok 2 Zusatz Schalten
-    {
-      l2Zs =!l2Zs;      
-      lok2.lok = intArray[l2][0]; // Legt die Adresse der Lok fest
-      lok2.funktion = intArray[l2][l2z];
-      lok2.zustand = l2Zs;
-      SerialisierenUndSenden(lok2);  // Daten der zweiten Lok senden
-      tasterBetaetigt = true;
-    }
-    if(DebounceTaster(TASTER_LOK2_AKTIV, 9)) // Lok 1 Geschwindigkeit Aktivieren/Deaktivieren 
+    ToggleLokFunktion(l2F1s, lok2, intArray[l2], 1, TASTER_LOK2_F1, 6); // Favorit 1
+    ToggleLokFunktion(l2F2s, lok2, intArray[l2], 2, TASTER_LOK2_F2, 7); // Favorit 2
+    ToggleLokFunktion(l2Zs,  lok2, intArray[l2], l2z, TASTER_LOK2_Z, 8); // Zusatz
+
+    if(DebounceTaster(TASTER_LOK2_AKTIV, 9)) // Lok 2 Geschwindigkeit Aktivieren/Deaktivieren 
     {
       geschwLok2Aktiv = !geschwLok2Aktiv;
-
       tasterLokAktivGedrueckt = true;
     }
   #pragma endregion
-    
-  #pragma region // Loks Geschwindigkeit
-    if((geschwLok1 != geschwAktuell)&&(geschwLok1Aktiv == true)) // Wenn die Eingestellte Geschwindigkeit sich verändert hat und die Lok Aktiv gewählt wurde
-    {
-      geschwLok1 = geschwAktuell;  // Setzt die Geschwindigkeit der Lok auf die Aktuelle geschwindigkeit
-      if(geschwAktuell < 0)   // Wenn geschwindigkeit Kleiner 0 
-      {
-        geschwLok1 = (geschwLok1 * -1); // Entfernt das Minus der geschwindigkeit
-        lok1Richtung = false;   // Setzt die richtung auf false (Rückwärts)
-      }
-      else    // Wenn geschwindigkeit größer gleich 0
-      {
-        lok1Richtung = true;    // Setzt die richtung auf true (Vorwärts)
-      }
-      lok1.lok = intArray[l1][0]; // Legt die Adresse der Lok fest
-      lok1.speed = geschwLok1;
-      lok1.richtung = lok1Richtung;
-      SerialisierenUndSenden(lok1);  // Daten der ersten Lok senden
-      geschwLok1 = geschwAktuell; // Setzt die Geschwindigkeit der Lok erneut auf die Aktuelle geschwindigkeit um evtl minus werte erneut zu setzen
-    } 
-    if((geschwLok2 != geschwAktuell)&&(geschwLok2Aktiv == true))
-    {
-      geschwLok2 = geschwAktuell;  // Setzt die Geschwindigkeit der Lok auf die Aktuelle geschwindigkeit
-      if(geschwAktuell < 0)   // Wenn geschwindigkeit Kleiner 0 
-      {
-        geschwLok2 = (geschwLok2 * -1); // Entfernt das Minus der geschwindigkeit
-        lok2Richtung = false;   // Setzt die richtung auf false (Rückwärts)
-      }
-      else    // Wenn geschwindigkeit größer gleich 0
-      {
-        lok2Richtung = true;    // Setzt die richtung auf true (Vorwärts)
-      }
-      lok2.lok = intArray[l2][0]; // Legt die Adresse der Lok fest
-      lok2.speed = geschwLok2;
-      lok2.richtung = lok2Richtung;
-      SerialisierenUndSenden(lok2);  // Daten der zweiten Lok senden
-      geschwLok2 = geschwAktuell; // Setzt die Geschwindigkeit der Lok erneut auf die Aktuelle geschwindigkeit um evtl minus werte erneut zu setzen
-    } 
-  #pragma endregion
+     
+  UpdateLok(geschwLok1, geschwLok1Aktiv, lok1Richtung, intArray[l1], lok1, geschwAktuell); // Lok 1
+  UpdateLok(geschwLok2, geschwLok2Aktiv, lok2Richtung, intArray[l2], lok2, geschwAktuell); // Lok 2
 }
+
 
 
 

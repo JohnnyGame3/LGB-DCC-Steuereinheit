@@ -85,7 +85,7 @@ void SDLokEinlesen()
     int index = 0;
     bool isTextColumn = true;
 
-    while ((index = line.indexOf(';', start)) != -1 && i < MAX_SPALTEN_LOK) 
+    while ((index = line.indexOf(';', start)) != -1 && i <= MAX_SPALTEN_LOK) 
     {
       String value = line.substring(start, index);
       value.trim();
@@ -105,7 +105,7 @@ void SDLokEinlesen()
     }
 
     // Letztes Element der Zeile speichern
-    if (i < MAX_SPALTEN_LOK) 
+    if (i <= MAX_SPALTEN_LOK) 
     {
       String value = line.substring(start);
       value.trim();

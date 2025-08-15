@@ -19,7 +19,7 @@ extern bool espNowConnected;  // Globale Variable für die Verbindung zu ESP-NOW
 
 // Array Constanten
 const int MAX_ZEILEN = 100;
-const int MAX_SPALTEN_LOK = 20;
+const int MAX_SPALTEN_LOK = 32;
 const int MAX_SPALTEN_WEICHEN = 100;
 extern int lokZeilenAnzahl;
 extern int weichenAnzahl;
