@@ -7,7 +7,8 @@
 #include <WiFi.h>
 
 void SetupESP_NOW();
-void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status);
+//void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status);
+void OnDataSent(const wifi_tx_info_t *info, esp_now_send_status_t status);
 
 void SerialisierenUndSenden(LOK &lok); 
 void SerialisierenUndSenden(WEICHE &weiche); 

@@ -3,6 +3,7 @@
 #include "ESPNowSenden.h"
 #include "InputVerarbeitung.h"
 #include "Anzeige.h"
+#include <esp_system.h>
 
 
 // Funktion für die erste Loop (Core 0)
@@ -44,6 +45,44 @@ void CreateTask(void (*taskFunction)(void *), const char *taskName, uint32_t sta
 
 void setup() 
 {
+  Serial.begin(115200);
+  delay(300);
+  Serial.printf("Reset-Grund: %d\n", (int)esp_reset_reason());
+
+  for(int i = 4; i <= 8; i++)  pinMode(i, INPUT_PULLUP);
+  for(int i = 14; i <= 17; i++) pinMode(i, INPUT_PULLUP);
+  pinMode(TASTER_LOK2_AKTIV, INPUT_PULLUP);
+  pinMode(POTI, INPUT_PULLUP);
+
+  // Beide SPI-Geräte erst mal "abwählen"
+  pinMode(TFT_CS, OUTPUT); digitalWrite(TFT_CS, HIGH);
+  pinMode(SD_CS, OUTPUT);  digitalWrite(SD_CS, HIGH);
+
+  SPI.begin(TFT_SCK, SD_MISO, TFT_MOSI, -1);   // Pins explizit, für alle SPI-Geräte
+  delay(300);                                  // Versorgung stabilisieren lassen
+
+  bool sdOk = SetupSD();
+  Serial.printf("SD: %s\n", sdOk ? "ok" : "FEHLER");
+  if (sdOk) { SDLokEinlesen(); SDWeicheEinlesen(); }
+  StandardWerteSetzen();                       // füllt nur, was fehlt
+  Serial.printf("Loks: %d, Weichen: %d\n", lokZeilenAnzahl, weichenAnzahl);
+  DisableSD();
+
+  SetupDisplay();
+  Serial.println("Display ok");
+
+  SetupEncoder();
+  SetupESP_NOW();                              // jetzt VOR den Tasks
+  Serial.println("ESP-NOW ok");
+
+  CreateTask(LoopCore0DCC, "TaskCore0", 10000, 2, 0);   // Eingabe: Priorität 2
+  CreateTask(LoopCore1ESPNow, "TaskCore1", 10000, 1, 1); // Display: Priorität 1
+  Serial.println("Setup fertig");
+}
+
+/*
+void setup() 
+{
   for(int i = 4; i <= 8; i++)
   {
     pinMode(i,INPUT_PULLUP);
@@ -54,6 +93,8 @@ void setup()
   }
   pinMode(TASTER_LOK2_AKTIV,INPUT_PULLUP);
   pinMode(POTI, INPUT_PULLUP);
+
+  SPI.begin();  // Einmal hier, für alle SPI-Geräte
 
   SetupSD();  // SPI für den Kartenleser initialisieren
   delay(100); // Warten, bis der SD-Kartenleser bereit ist
@@ -76,7 +117,7 @@ void setup()
   SetupESP_NOW();
 
 }
-
+*/
 
 void loop() 
 {

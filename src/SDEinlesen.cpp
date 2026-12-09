@@ -22,10 +22,41 @@ int Array1DLaenge(const char* Array[])
   return anzahlElemente;
 }
 
+bool SetupSD()
+{
+  pinMode(SD_CS, OUTPUT);
+  digitalWrite(SD_CS, HIGH);
+  for (int i = 0; i < 5; i++)
+  {
+    if (SD.begin(SD_CS, SPI, 4000000)) return true;
+    delay(300);
+  }
+  return false;
+}
+
+void StandardWerteSetzen()
+{
+  if (lokZeilenAnzahl < 1)
+  {
+    for (int z = 0; z < 4; z++)
+      for (int s = 0; s < MAX_SPALTEN_LOK / 2; s++)
+        lokCharArray[z][s] = (s == 0) ? "SD-Fehler" : "/";
+    lokZeilenAnzahl = 3;
+  }
+  if (weichenAnzahl < 1)
+  {
+    for (int i = 0; i < 4; i++) weicheCharArray[i] = "/";
+    weicheCharArray[4] = nullptr;   // Ende-Markierung für Array1DLaenge()
+  }
+}
+
+/*
 void SetupSD()
 {
   //Serial.println("Starte SD-Karten Initialisierung...");
-  SPI.begin();  // Sicherstellen, dass der SPI-Bus gestartet wird
+  pinMode(SD_CS, OUTPUT);
+  digitalWrite(SD_CS, HIGH);
+  //SPI.begin();  // Sicherstellen, dass der SPI-Bus gestartet wird
   bool sdInit = false;
   for (int i = 0; i < 3; i++) 
   {  // Maximal 3 Versuche
@@ -44,11 +75,12 @@ void SetupSD()
     //Serial.println("FEHLER: SD-Karte konnte nicht initialisiert werden!");
   }
 }
+  */
 
 void DisableSD() 
 {
   digitalWrite(SD_CS, HIGH);  // SD-Karte deaktivieren
-  SPI.end();  // SPI-Bus freigeben (optional)
+  //SPI.end();  // SPI-Bus freigeben (optional)
 }
 
 void SDLokEinlesen()
@@ -85,7 +117,7 @@ void SDLokEinlesen()
     int index = 0;
     bool isTextColumn = true;
 
-    while ((index = line.indexOf(';', start)) != -1 && i <= MAX_SPALTEN_LOK) 
+    while ((index = line.indexOf(';', start)) != -1 && i < MAX_SPALTEN_LOK) 
     {
       String value = line.substring(start, index);
       value.trim();
@@ -105,7 +137,7 @@ void SDLokEinlesen()
     }
 
     // Letztes Element der Zeile speichern
-    if (i <= MAX_SPALTEN_LOK) 
+    if (i < MAX_SPALTEN_LOK) 
     {
       String value = line.substring(start);
       value.trim();

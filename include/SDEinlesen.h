@@ -8,7 +8,10 @@
 #include "FS.h"
 
 int Array1DLaenge(const char* Array[]);
-void SetupSD();
+bool SetupSD();                // vorher: void
+void StandardWerteSetzen();    // neu
+
+//void SetupSD();
 void DisableSD(); 
 void SDLokEinlesen();
 void SDWeicheEinlesen();

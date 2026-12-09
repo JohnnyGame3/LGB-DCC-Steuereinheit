@@ -21,19 +21,42 @@ bool l2Zs = false;
 
 bool testAktualisierung = false;
 
-Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_MOSI, TFT_SCK, TFT_RST);
+//Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_MOSI, TFT_SCK, TFT_RST);
+
+Adafruit_ST7789 tft = Adafruit_ST7789(&SPI, TFT_CS, TFT_DC, TFT_RST);
 
 
 void SetupDisplay() 
 {
-  SPI.begin();  // SPI-Bus neu starten
+  pinMode(TFT_RST, OUTPUT);
+  digitalWrite(TFT_RST, LOW);
+  delay(50);
+  digitalWrite(TFT_RST, HIGH);
+  delay(150);
+
+  tft.init(TFT_HOEHE, TFT_BREITE);
+  tft.setSPISpeed(40000000);       // bei Bildfehlern auf 20000000 senken
+  tft.setRotation(1);
+  tft.fillScreen(ST77XX_BLACK);
+  tft.setTextColor(ST77XX_WHITE);
+}
+/*
+void SetupDisplay() 
+{
+  //SPI.begin();  // SPI-Bus neu starten
+
+  digitalWrite(TFT_RST, LOW);
+  delay(200);
+  digitalWrite(TFT_RST, HIGH);
+  delay(200);
+
   tft.init(TFT_HOEHE, TFT_BREITE);
   SPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0)); // 40 MHz
   tft.setRotation(1);
   tft.fillScreen(ST77XX_BLACK);
   tft.setTextColor(ST77XX_WHITE);
 }
-
+*/
 
 
 //Methode zur Berechnung eines zyklischen Indexes innerhalb eines bestimmten Bereichs.

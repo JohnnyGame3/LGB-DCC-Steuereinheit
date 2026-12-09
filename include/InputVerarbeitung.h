@@ -8,7 +8,12 @@
 
 
 int EncoderEinlesen(int minValue, int maxValue, int startWert);  // Funktion zum Einlesen des Encoder-Wertes
-void IRAM_ATTR readEncoderISR();    // Interrupt Service Routine (ISR) für den Encoder
+
+
+// void IRAM_ATTR readEncoderISR();    // Interrupt Service Routine (ISR) für den Encoder
+void readEncoderISR();    // Header: ohne IRAM_ATTR
+
+
 void SetupEncoder();    // Funktion zur Initialisierung des Encoders
 bool EncoderButtonGedrueckt();
 

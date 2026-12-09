@@ -39,7 +39,8 @@ int EncoderEinlesen(int minValue, int maxValue, int startWert)
 }
 
 // Interrupt Service Routine (ISR) für den Encoder
-void IRAM_ATTR readEncoderISR()
+//void IRAM_ATTR readEncoderISR()
+void readEncoderISR()    // Header: ohne IRAM_ATTR
 {
   rotaryEncoder.readEncoder_ISR();  // Den Encoder-Wert in der ISR aktualisieren
 }
@@ -104,7 +105,7 @@ bool DebounceTaster(int pin, int index)
   
 int PotiEinlesen(int pin)
 {
-  adcAttachPin(pin); // Stellt sicher, dass der ADC richtig genutzt wird
+  //adcAttachPin(pin); // Stellt sicher, dass der ADC richtig genutzt wird
   const int messungen = 10; // Anzahl der Messungen zur Mittelung
   int summe = 0;
   
