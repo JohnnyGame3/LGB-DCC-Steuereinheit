@@ -7,6 +7,7 @@
 #include "WEICHE.h"
 #include <string> // Für std::string
 
+extern int geschwStufen;   // Aktuelle Geschwindigkeitsstufen (28 oder 126), in NVS gespeichert
 
 const uint32_t RESET_TIMEOUT = 1800;  // Variable für die Wartezeit (30 Minuten in Sekunden)
 

@@ -11,6 +11,8 @@
 #include <Adafruit_ST7789.h>
 #include <SPI.h>
 
+
+
 void SetupDisplay();
 /**
  * Methode zur Berechnung eines zyklischen Indexes innerhalb eines bestimmten Bereichs.
@@ -57,6 +59,11 @@ void GeschwindigkeitAnzeigen();
 void LokFunktionenAnzeigen(int x, int y, bool status1, bool status2, bool statusZ); 
 void StandardAnzeige();
 void StandardAnzeigeVorZeichnen();
+
+
+void EinstellungenMenu();
+void zeichneEinstellungen(int aktiv, const String &mac);
+
 
 int WeicheAendern(int arrayNr);
 int LokAendern(int arrayNr);

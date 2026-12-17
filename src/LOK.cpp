@@ -10,6 +10,7 @@ void LOK::toJson(JsonDocument &doc)
 {
     doc["id"] = id;
     doc["lok"] = lok;
+    doc["stufen"] = geschwStufen;
     doc["speed"] = speed;
     doc["funktion"] = funktion;
     doc["zustand"] = zustand;

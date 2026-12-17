@@ -1,5 +1,9 @@
 #include "Anzeige.h"
 
+#include <Preferences.h>   // ← NEU (falls nicht schon via includes)
+#include <WiFi.h>          // ← NEU für WiFi.macAddress()
+
+
 int letzteDisplayGeschw = 0;
 
 
@@ -40,23 +44,6 @@ void SetupDisplay()
   tft.fillScreen(ST77XX_BLACK);
   tft.setTextColor(ST77XX_WHITE);
 }
-/*
-void SetupDisplay() 
-{
-  //SPI.begin();  // SPI-Bus neu starten
-
-  digitalWrite(TFT_RST, LOW);
-  delay(200);
-  digitalWrite(TFT_RST, HIGH);
-  delay(200);
-
-  tft.init(TFT_HOEHE, TFT_BREITE);
-  SPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0)); // 40 MHz
-  tft.setRotation(1);
-  tft.fillScreen(ST77XX_BLACK);
-  tft.setTextColor(ST77XX_WHITE);
-}
-*/
 
 
 //Methode zur Berechnung eines zyklischen Indexes innerhalb eines bestimmten Bereichs.
@@ -148,15 +135,30 @@ void ZweiteLokZeile()
   DruckeTextMitFarbe((80*3)+3, 172, lokCharArray[l2][l2z], auswahlHauptAnzeige == 0); 
 }
 
+
+void EinstellungAnzeige()
+{
+  DruckeTextMitFarbe(120, 38, "Einstellungen", auswahlHauptAnzeige == 6);
+}
+
+
 void GeschwindigkeitAnzeigen()
 {
   if(geschwAktuell != letzteDisplayGeschw)
   {
-    tft.fillRect(180, 42, 51, 21, ST77XX_BLACK); // Löscht ein 40x25 Pixel großes Rechteck ab (185, 25)
+    tft.fillRect(180, 50, 51, 21, ST77XX_BLACK); // Löscht ein 40x25 Pixel großes Rechteck ab (185, 42)
     letzteDisplayGeschw = geschwAktuell;
   }
-  tft.setCursor(180,42);
-  tft.setTextSize(3);
+  if(geschwStufen == 28)
+  {
+    tft.setCursor(180,50);    // (180,42) für 28 Stufen  
+    tft.setTextSize(3);
+  }
+  if(geschwStufen == 126)
+  {
+    tft.setCursor(182,54);    // (180,46) für 126 Stufen
+    tft.setTextSize(2);
+  }
   tft.print(letzteDisplayGeschw);
   tft.setTextSize(1);
 }
@@ -186,7 +188,7 @@ void StandardAnzeigeVorZeichnen()
   // Text "Geschw.: " schreiben
   tft.setTextColor(ST77XX_WHITE);
   tft.setTextSize(2);
-  tft.setCursor(85, 46);
+  tft.setCursor(85, 54);  // (85, 46) für 126 Stufen
   tft.print("Geschw.:");
 
 
@@ -247,6 +249,10 @@ void StandardAnzeige()
 
       //Zeile 3 Lok 2
       ZweiteLokZeile();
+      
+      //Einstellungen
+      EinstellungAnzeige();
+
       tasterLokAktivGedrueckt = false;
     }
 
@@ -451,6 +457,9 @@ void DisplayAnzeignAuswahl()
   {
     switch (auswahlHauptAnzeige)
     {
+      case 6:
+        EinstellungenMenu();                              
+        break;   // ← NEU
       case 5:
         w1 = WeicheAendern(w1);
         break;
@@ -485,4 +494,97 @@ void DisplayAnzeignAuswahl()
   {
     StandardAnzeige();
   }
+}
+
+// ─── Einstellungen-Menu ────────────────────────────────────────────────
+void EinstellungenMenu()
+{
+  const int OPT_28    = 0;
+  const int OPT_126   = 1;
+  const int OPT_ZURUECK = 2;
+  const int OPT_COUNT = 3;
+
+  int aktiv = OPT_28;          // Start-Auswahl
+  startwertSetzen = false;
+  MenueVorZeichnen(ST77XX_RED);
+
+  String mac = WiFi.macAddress();
+
+  // ── Erstmals zeichnen ──
+  zeichneEinstellungen(aktiv, mac);
+
+  // ── Hauptschleife ──
+  while (imAuswahlMenue)
+  {
+    // Encoder: Wert neu einlesen
+    int neu = EncoderEinlesen(0, OPT_COUNT - 1, aktiv);
+    if (neu != aktiv)
+    {
+      aktiv = neu;
+      zeichneEinstellungen(aktiv, mac);
+    }
+
+    // Taster: Bestätigen
+    if (DebounceTaster(ROTARY_ENCODER_BUTTON_PIN, 10))
+    {
+      imAuswahlMenue = false;
+
+      switch (aktiv)
+      {
+        case OPT_28:
+          geschwStufen = 28;
+          SpeichernStufen();
+          break;
+        case OPT_126:
+          geschwStufen = 126;
+          SpeichernStufen();
+          break;
+        case OPT_ZURUECK:
+          // einfach zurück, nichts speichern
+          break;
+      }
+    }
+  }
+}
+
+
+// ─── Zeichnen (aufgerufen nur wenn sich die Auswahl ändert) ───────────
+void zeichneEinstellungen(int aktiv, const String &mac)
+{
+  const uint16_t WEISS  = ST77XX_WHITE;
+  const uint16_t GRUEN  = ST77XX_GREEN;
+  const uint16_t ROT    = ST77XX_RED;
+
+  // ── Oben: MAC (statisch, weiß) ──
+  tft.fillRect(0, 45, 240, 22, ST77XX_BLACK);
+  tft.setTextColor(WEISS);
+  tft.setTextSize(2);
+  tft.setCursor(3, 48);
+  tft.print("MAC: ");
+  tft.setTextSize(1);
+  tft.print(mac);
+
+  // ── Mitte: Stufen (groß) ──
+  tft.fillRect(0, 100, 240, 38, ST77XX_BLACK);
+  tft.setTextSize(3);
+
+  // Label "Stufen:"
+  tft.setTextColor(WEISS);
+  tft.setCursor(3, 105);
+  tft.print("Stufen:");
+
+  // "28"  → grün wenn aktiv, sonst weiß
+  tft.setTextColor(aktiv == 0 ? GRUEN : WEISS);
+  tft.print("  28");
+
+  // "126" → grün wenn aktiv, sonst weiß
+  tft.setTextColor(aktiv == 1 ? GRUEN : WEISS);
+  tft.print("  126");
+
+  // ── Unten: Zurück (rot wenn aktiv, sonst weiß) ──
+  tft.fillRect(0, 168, 240, 22, ST77XX_BLACK);
+  tft.setTextSize(2);
+  tft.setTextColor(aktiv == 2 ? ROT : WEISS);
+  tft.setCursor(3, 170);
+  tft.print("  <  Zurueck");
 }

@@ -50,32 +50,6 @@ void StandardWerteSetzen()
   }
 }
 
-/*
-void SetupSD()
-{
-  //Serial.println("Starte SD-Karten Initialisierung...");
-  pinMode(SD_CS, OUTPUT);
-  digitalWrite(SD_CS, HIGH);
-  //SPI.begin();  // Sicherstellen, dass der SPI-Bus gestartet wird
-  bool sdInit = false;
-  for (int i = 0; i < 3; i++) 
-  {  // Maximal 3 Versuche
-    if (SD.begin(SD_CS)) 
-    {
-      sdInit = true;
-      //Serial.println("SD-Karte erfolgreich initialisiert!");
-      break;
-    }
-    //Serial.println("SD-Karte nicht erkannt, neuer Versuch in 500ms...");
-    //delay(500);
-  }
-
-  if (!sdInit) 
-  {
-    //Serial.println("FEHLER: SD-Karte konnte nicht initialisiert werden!");
-  }
-}
-  */
 
 void DisableSD() 
 {

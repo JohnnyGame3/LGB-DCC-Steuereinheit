@@ -1,5 +1,7 @@
 #include "InputVerarbeitung.h"
 
+#include <Preferences.h>   // ← NEU
+
 bool imAuswahlMenue = false; 
 
 bool geschwLok1Aktiv = false;
@@ -13,6 +15,29 @@ int geschwAktuell = 0;
 int geschwLok1 = 0;
 int geschwLok2 = 0;
 
+// ← NEU: Geschwindigkeitsstufen (28 oder 128)
+int geschwStufen = 28;
+
+// ← NEU: NVS laden / speichern
+void SetupNVS()
+{
+  Preferences prefs;
+  prefs.begin("steuerung", false);          // read-only = false (schreibzugriff)
+  int saved = prefs.getInt("geschwStufen", 28);
+  if (saved == 126) geschwStufen = 126;
+  else              geschwStufen = 28;      // Default 28
+  prefs.end();
+  Serial.printf("NVS: Stufen = %d\n", geschwStufen);
+}
+
+void SpeichernStufen()
+{
+  Preferences prefs;
+  prefs.begin("steuerung", false);
+  prefs.putInt("geschwStufen", geschwStufen);
+  prefs.end();
+  Serial.printf("NVS: Stufen gesichert = %d\n", geschwStufen);
+}
 
 #pragma region // Encoder
 
@@ -125,11 +150,11 @@ int PotiEinlesen(int pin)
   } 
   else if (potiWert > (nullpunkt + deadZone)) 
   {
-    speed = map(potiWert, nullpunkt + deadZone, 4095, 0, -28);
+    speed = map(potiWert, nullpunkt + deadZone, 4095, 0, -geschwStufen);
   }
   else 
   {
-    speed = map(potiWert, 0, nullpunkt - deadZone, 28, 0);
+    speed = map(potiWert, 0, nullpunkt - deadZone, geschwStufen, 0);
   }
   
   return speed;
@@ -259,7 +284,7 @@ void MenueRad()
 
   if (!imAuswahlMenue) 
   {
-    auswahlHauptAnzeige = EncoderEinlesen(0, 5, auswahlHauptAnzeige);
+    auswahlHauptAnzeige = EncoderEinlesen(0, 6, auswahlHauptAnzeige);  // ← WAR: 0,5
 
     // Wenn der Encoder-Wert sich geändert hat
   if(auswahlHauptAnzeige != alterEncoderWert)
@@ -281,8 +306,9 @@ void MenueRad()
     // Logik für den Fall, dass im Auswahlmenü
   }
 
+ // ← WAR: 0,5
   // Wenn der Taster gedrückt wird, gehe ins Auswahlmenü
-  if ((auswahlHauptAnzeige >= 0 && auswahlHauptAnzeige <= 5) && DebounceTaster(ROTARY_ENCODER_BUTTON_PIN, 10))
+  if ((auswahlHauptAnzeige >= 0 && auswahlHauptAnzeige <= 6) && DebounceTaster(ROTARY_ENCODER_BUTTON_PIN, 10))
   {
     imAuswahlMenue = true;
   }

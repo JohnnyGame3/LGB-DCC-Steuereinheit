@@ -11,7 +11,7 @@ int Array1DLaenge(const char* Array[]);
 bool SetupSD();                // vorher: void
 void StandardWerteSetzen();    // neu
 
-//void SetupSD();
+
 void DisableSD(); 
 void SDLokEinlesen();
 void SDWeicheEinlesen();
