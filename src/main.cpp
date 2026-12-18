@@ -45,9 +45,9 @@ void CreateTask(void (*taskFunction)(void *), const char *taskName, uint32_t sta
 
 void setup() 
 {
-  Serial.begin(115200);
-  delay(300);
-  Serial.printf("Reset-Grund: %d\n", (int)esp_reset_reason());
+  //Serial.begin(115200);
+  delay(300);   // Kaltstart: Versorgung von Display/SD-Karte erst stabil werden lassen
+  //Serial.printf("Reset-Grund: %d\n", (int)esp_reset_reason());
 
   for(int i = 4; i <= 8; i++)  pinMode(i, INPUT_PULLUP);
   for(int i = 14; i <= 17; i++) pinMode(i, INPUT_PULLUP);
@@ -65,11 +65,10 @@ void setup()
   //Serial.printf("SD: %s\n", sdOk ? "ok" : "FEHLER");
   if (sdOk) { SDLokEinlesen(); SDWeicheEinlesen(); }
   StandardWerteSetzen();                       // füllt nur, was fehlt
-  Serial.printf("Loks: %d, Weichen: %d\n", lokZeilenAnzahl, weichenAnzahl);
+  //Serial.printf("Loks: %d, Weichen: %d\n", lokZeilenAnzahl, weichenAnzahl);
   DisableSD();
 
-  SetupDisplay();
-  //Serial.println("Display ok");
+  SetupDisplay();                              // Display nach dem SD-Zugriff nochmal frisch initialisieren
 
   SetupEncoder();
 

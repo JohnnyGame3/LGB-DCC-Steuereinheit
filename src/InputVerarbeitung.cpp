@@ -26,8 +26,14 @@ void SetupNVS()
   int saved = prefs.getInt("geschwStufen", 28);
   if (saved == 126) geschwStufen = 126;
   else              geschwStufen = 28;      // Default 28
+  // Ziel-MAC laden (nur wenn gültig 6 Bytes gespeichert sind)
+  if (prefs.getBytesLength("zielMac") == 6)
+    prefs.getBytes("zielMac", receiverAddress, 6);
   prefs.end();
   Serial.printf("NVS: Stufen = %d\n", geschwStufen);
+  Serial.printf("NVS: Ziel-MAC = %02X:%02X:%02X:%02X:%02X:%02X\n",
+                receiverAddress[0], receiverAddress[1], receiverAddress[2],
+                receiverAddress[3], receiverAddress[4], receiverAddress[5]);
 }
 
 void SpeichernStufen()
@@ -37,6 +43,15 @@ void SpeichernStufen()
   prefs.putInt("geschwStufen", geschwStufen);
   prefs.end();
   Serial.printf("NVS: Stufen gesichert = %d\n", geschwStufen);
+}
+
+void SpeichernZielMac()
+{
+  Preferences prefs;
+  prefs.begin("steuerung", false);
+  prefs.putBytes("zielMac", receiverAddress, 6);
+  prefs.end();
+  Serial.println("NVS: Ziel-MAC gesichert");
 }
 
 #pragma region // Encoder

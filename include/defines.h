@@ -12,7 +12,7 @@ extern int geschwStufen;   // Aktuelle Geschwindigkeitsstufen (28 oder 126), in 
 const uint32_t RESET_TIMEOUT = 1800;  // Variable für die Wartezeit (30 Minuten in Sekunden)
 
 // Ziel-MAC-Adresse
-const uint8_t receiverAddress[] = {0x48, 0xCA, 0x43, 0x9A, 0x51, 0x90};  // Mac Adresse des Empfänger esp´s Muss geändert werden
+extern uint8_t receiverAddress[6];  // Ziel-MAC (Empfänger-ESP) – Standardwert in ESPNowSenden.cpp, einstellbar im Menü, in NVS gespeichert
 
 extern bool espNowConnected;  // Globale Variable für die Verbindung zu ESP-NOW
 
@@ -47,6 +47,17 @@ extern int l2z;     // Lok 1 Zusatzfunktion (Unten Rechts)
 extern int geschwLok1;  // Geschwindigkeit der 1.Lok     
 extern int geschwLok2;  // Geschwindigkeit der 2.Lok 
 extern int letzteDisplayGeschw; // Geschwindigkeit die auf dem display angezeigt wird
+
+#pragma region // Farben (RGB565, identisch zu den ST77XX_* Werten)
+const uint16_t SCHWARZ = 0x0000;
+const uint16_t WEISS   = 0xFFFF;
+const uint16_t ROT     = 0xF800;
+const uint16_t GRUEN   = 0x07E0;
+const uint16_t BLAU    = 0x001F;
+const uint16_t CYAN    = 0x07FF;
+const uint16_t GELB    = 0xFFE0;
+const uint16_t MAGENTA = 0xF81F;
+#pragma endregion
 
 #pragma region // Pin Belegung
 
@@ -110,7 +121,7 @@ extern bool radInaktivEinzelAktualisierung; // bool für die auswahlmöglichkeit
 
 const unsigned long DEBOUNCE_ZEIT = 200; // Globale Debounce-Zeit in Millisekunden
 const int TFT_BREITE = 320; // Breite des TFT Displays
-const int TFT_HOEHE = 240;  // Höhe des TFT Displays
+const int TFT_HOEHE = 170;  // Höhe des TFT Displays (170x320 Panel, Rotation 1 -> 320 breit x 170 hoch)
 
 // Globale Instanzen deklarieren (nicht definieren!)
 extern LOK lok1;

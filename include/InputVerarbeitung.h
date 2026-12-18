@@ -12,6 +12,7 @@ int EncoderEinlesen(int minValue, int maxValue, int startWert);  // Funktion zum
 
 void SetupNVS();
 void SpeichernStufen();
+void SpeichernZielMac();
 
 // void IRAM_ATTR readEncoderISR();    // Interrupt Service Routine (ISR) für den Encoder
 void readEncoderISR();    // Header: ohne IRAM_ATTR

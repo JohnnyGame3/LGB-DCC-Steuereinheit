@@ -4,6 +4,9 @@
 esp_now_peer_info_t peerInfo;
 bool espNowConnected = false;
 
+// Ziel-MAC: Standardwert, wird beim Start ggf. aus NVS überschrieben (SetupNVS)
+uint8_t receiverAddress[6] = {0x48, 0xCA, 0x43, 0x9A, 0x51, 0x90};
+
 
 void SetupESP_NOW()
 {
@@ -34,6 +37,18 @@ void SetupESP_NOW()
     return;
   }
   espNowConnected = true;  // Setze auf true nach erfolgreichem Setup
+}
+
+// Ziel-MAC zur Laufzeit wechseln: alten Peer entfernen, neuen hinzufügen
+void ZielMacUebernehmen()
+{
+  if (!espNowConnected) return;
+
+  esp_now_del_peer(peerInfo.peer_addr);               // alten Peer löschen
+  memcpy(peerInfo.peer_addr, receiverAddress, 6);     // neue Adresse eintragen
+  peerInfo.channel = 0;
+  peerInfo.encrypt = false;
+  esp_now_add_peer(&peerInfo);
 }
 
 // Callback für das Senden von Daten
