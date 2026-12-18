@@ -12,7 +12,7 @@ extern int geschwStufen;   // Aktuelle Geschwindigkeitsstufen (28 oder 126), in 
 const uint32_t RESET_TIMEOUT = 1800;  // Variable für die Wartezeit (30 Minuten in Sekunden)
 
 // Ziel-MAC-Adresse
-const uint8_t receiverAddress[] = {0x98, 0x3D, 0xAE, 0xEB, 0x04, 0x74};  // Mac Adresse des Empfänger esp´s Muss geändert werden
+const uint8_t receiverAddress[] = {0x48, 0xCA, 0x43, 0x9A, 0x51, 0x90};  // Mac Adresse des Empfänger esp´s Muss geändert werden
 
 extern bool espNowConnected;  // Globale Variable für die Verbindung zu ESP-NOW
 
