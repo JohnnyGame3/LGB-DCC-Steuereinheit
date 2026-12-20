@@ -27,7 +27,7 @@ void SetupESP_NOW()
   
   // Füge den Peer (Empfänger) hinzu
   memcpy(peerInfo.peer_addr, receiverAddress, 6);
-  peerInfo.channel = 0;  // Kanal 0 verwenden
+  peerInfo.channel = 1;  // Kanal 1 verwenden
   peerInfo.encrypt = false;
 
   if (esp_now_add_peer(&peerInfo) != ESP_OK) 
