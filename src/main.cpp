@@ -3,6 +3,7 @@
 #include "ESPNowSenden.h"
 #include "InputVerarbeitung.h"
 #include "Anzeige.h"
+#include "Schlafen.h"
 #include <esp_system.h>
 
 
@@ -45,6 +46,8 @@ void CreateTask(void (*taskFunction)(void *), const char *taskName, uint32_t sta
 
 void setup() 
 {
+  setCpuFrequencyMhz(80);   // ganz am Anfang
+
   //Serial.begin(115200);
   delay(300);   // Kaltstart: Versorgung von Display/SD-Karte erst stabil werden lassen
   //Serial.printf("Reset-Grund: %d\n", (int)esp_reset_reason());
@@ -78,6 +81,8 @@ void setup()
 
   SetupESP_NOW();                              // jetzt VOR den Tasks
   //Serial.println("ESP-NOW ok");
+
+  SetupSchlafen();          // direkt vor den CreateTask-Aufrufen
 
   CreateTask(LoopCore0DCC, "TaskCore0", 10000, 2, 0);   // Eingabe: Priorität 2
   CreateTask(LoopCore1ESPNow, "TaskCore1", 10000, 1, 1); // Display: Priorität 1

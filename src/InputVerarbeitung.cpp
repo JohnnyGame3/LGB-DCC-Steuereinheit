@@ -1,5 +1,5 @@
 #include "InputVerarbeitung.h"
-
+#include "Schlafen.h"
 #include <Preferences.h>   // ← NEU
 
 bool imAuswahlMenue = false; 
@@ -239,7 +239,9 @@ void ToggleLokFunktion(bool &zustand, LOK &lok, int lokArray[], int funktionInde
 void EingabeErkennen()
 {
   geschwAktuell = PotiEinlesen(POTI); // Poti wert wird eingelesen und in -28 bis 28 umgewandelt
-    
+  
+  SchlafenPruefen();      // neu
+
   #pragma region // Weichen
   ToggleWeiche(w1s, weiche1, weicheIntArray[w1], TASTER_W1, 0);   // Weiche 1
   ToggleWeiche(w2s, weiche2, weicheIntArray[w2], TASTER_W2, 1);   // Weiche 2
