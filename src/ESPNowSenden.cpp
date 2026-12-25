@@ -1,5 +1,29 @@
 #include "defines.h"
 #include "ESPNowSenden.h"
+#include "Liste.h"
+#include "Reichweite.h"
+
+static void OnDataRecv(const esp_now_recv_info_t *info, const uint8_t *daten, int len)
+{
+  ListeEmpfang(daten, len);
+}
+
+static void SendeKurz(const char *json)
+{
+  esp_now_send(receiverAddress, (const uint8_t *)json, strlen(json));
+}
+
+void ListeAnfordern(uint32_t stand)
+{
+  char json[32];
+  snprintf(json, sizeof(json), "{\"id\":6,\"v\":%lu}", (unsigned long)stand);
+  SendeKurz(json);
+}
+
+void NothaltSenden()
+{
+  for (int i = 0; i < 3; i++) { SendeKurz("{\"id\":7}"); delay(10); }   // lieber dreimal
+}
 
 esp_now_peer_info_t peerInfo;
 bool espNowConnected = false;
@@ -12,6 +36,7 @@ void SetupESP_NOW()
 {
   // Setze den ESP32 als Wi-Fi Station
   WiFi.mode(WIFI_STA);
+  ReichweiteProtokoll();
 
 
   // Initialisiere ESP-NOW
@@ -24,6 +49,7 @@ void SetupESP_NOW()
 
   // Registriere den Callback für das Senden von Daten
   esp_now_register_send_cb(OnDataSent);   
+  esp_now_register_recv_cb(OnDataRecv);
   
   // Füge den Peer (Empfänger) hinzu
   memcpy(peerInfo.peer_addr, receiverAddress, 6);
@@ -36,6 +62,7 @@ void SetupESP_NOW()
     espNowConnected = false;
     return;
   }
+  ReichweiteRate(peerInfo.peer_addr);
   espNowConnected = true;  // Setze auf true nach erfolgreichem Setup
 }
 
@@ -49,6 +76,7 @@ void ZielMacUebernehmen()
   peerInfo.channel = 0;
   peerInfo.encrypt = false;
   esp_now_add_peer(&peerInfo);
+  ReichweiteRate(peerInfo.peer_addr);
 }
 
 // Callback für das Senden von Daten

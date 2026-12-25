@@ -4,7 +4,8 @@
 #include <Arduino.h>
 #include "defines.h"
 
-#include "SDEinlesen.h"
+#include <SPI.h>
+#include "Liste.h"
 #include "InputVerarbeitung.h"
 
 #include <Adafruit_GFX.h>

@@ -12,6 +12,8 @@ void ZielMacUebernehmen();   // neue Ziel-MAC (receiverAddress) als Peer eintrag
 void OnDataSent(const wifi_tx_info_t *info, esp_now_send_status_t status);
 
 void SerialisierenUndSenden(LOK &lok); 
+void ListeAnfordern(uint32_t stand);   // Zentrale um Lok- und Weichenliste bitten
+void NothaltSenden();        // alle Loks sofort anhalten
 void SerialisierenUndSenden(WEICHE &weiche); 
 
 

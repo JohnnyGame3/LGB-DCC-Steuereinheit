@@ -5,7 +5,6 @@
 
 #include "LOK.h"
 #include "WEICHE.h"
-#include <string> // Für std::string
 
 extern int geschwStufen;   // Aktuelle Geschwindigkeitsstufen (28 oder 126), in NVS gespeichert
 
@@ -24,8 +23,6 @@ const int MAX_SPALTEN_LOK = 32;
 const int MAX_SPALTEN_WEICHEN = 100;
 extern int lokZeilenAnzahl;
 extern int weichenAnzahl;
-const std::string lokDateiPfad = "/Excel Lok Test CSV.csv";
-const std::string weichenDateiPfad = "/Excel Weichen Test CSV.csv";
 
 // Arrays 
 extern int intArray[][MAX_SPALTEN_LOK/2];
@@ -89,10 +86,7 @@ const int TFT_MOSI = 11;  // SPI MOSI (gemeinsam mit SD-Karte)
 const int TFT_SCK = 12;  // SPI SCK (gemeinsam mit SD-Karte)
 const int TFT_RST = 36;  // Reset für TFT-Display
 
-// SD-Kartenleser (SPI)
-const int SD_MISO = 13;    // SPI MISO
-const int SD_MOSI = 11;    // SPI MOSI (gemeinsam mit TFT)
-const int SD_SCK = 12;     // SPI SCK (gemeinsam mit TFT)
+// SD-Modul (nicht mehr benutzt, wird nur abgewählt)
 const int SD_CS = 3;    // Chip Select für SD-Karte
 #pragma endregion
 

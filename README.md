@@ -9,7 +9,8 @@ Handregler für die Gartenbahn (LGB, Spur G) mit ESP32-S3 und Farbdisplay. Er se
 - [Pinbelegung](#pinbelegung)
 - [Schaltplan](#schaltplan)
 - [Installation](#installation)
-- [SD-Karte](#sd-karte)
+- [Liste von der Zentrale](#liste-von-der-zentrale)
+- [Nothalt](#nothalt)
 - [Bedienung](#bedienung)
 - [Fehlersuche](#fehlersuche)
 - [Zugehörige Projekte](#zugehörige-projekte)
@@ -20,14 +21,13 @@ Handregler für die Gartenbahn (LGB, Spur G) mit ESP32-S3 und Farbdisplay. Er se
 - Zwei Weichen oder Signale
 - Geschwindigkeit und Richtung über ein Poti mit Mittelstellung
 - 28 oder 126 Fahrstufen
-- Lok- und Weichenlisten von der SD-Karte
+- Lok- und Weichenlisten von der Zentrale, im NVS gespeichert
 - Schlafmodus nach 30 Minuten ohne Bedienung
 
 ## Bauteile
 
 - ESP32-S3 (PlatformIO-Board `esp32-s3-devkitm-1`)
 - TFT-Display ST7789, 320 × 170
-- SD-Kartenleser (SPI)
 - Drehencoder mit Taster
 - Potentiometer
 - 10 Taster
@@ -45,7 +45,7 @@ Handregler für die Gartenbahn (LGB, Spur G) mit ESP32-S3 und Farbdisplay. Er se
 | 48 | Encoder-Taster |
 | 11 / 12 / 13 | SPI MOSI / SCK / MISO |
 | 37 / 38 / 36 | Display CS / DC / RST |
-| 3 | SD-Karte CS |
+| 3 | früher SD-Karte CS, wird nur abgewählt |
 
 Die Taster schalten nach GND, die internen Pullups werden benutzt.
 
@@ -60,25 +60,6 @@ Die Taster schalten nach GND, die internen Pullups werden benutzt.
 3. Im Menü **Einstellungen → Ziel-MAC aendern** die MAC-Adresse der Zentrale eintragen.
 4. In der Zentrale `WLAN_KANAL` auf `1` stellen und den Router fest auf Kanal 1 einstellen.
 
-## SD-Karte
-
-Zwei CSV-Dateien mit `;` als Trennzeichen im Hauptverzeichnis. Die erste Zeile wird jeweils übersprungen.
-
-`Excel Lok Test CSV.csv`: eine Zeile pro Lok, immer Name und Zahl als Paar (Lok und Adresse, dann Funktionen und ihre Nummern). Die ersten beiden Funktionen sind die Favoriten.
-
-```
-Lok;Adresse;Fav 1;Nr;Fav 2;Nr;Zusatz;Nr
-BR 99;3;Licht;0;Sound;1;Pfeife;2
-Stainz;10;Licht;0;Dampf;4;Glocke;3
-```
-
-`Excel Weichen Test CSV.csv`: alle Weichen **nebeneinander in der zweiten Zeile**, als Name und Adresse. Beginnt ein Name mit `Signal`, zeigt das Display Ein / Aus.
-
-```
-Name;Adresse
-Weiche 1;1;Weiche 2;2;Signal 1;3
-```
-
 ## Bedienung
 
 | Element | Wirkung |
@@ -91,13 +72,24 @@ Weiche 1;1;Weiche 2;2;Signal 1;3
 
 Im Menü **Einstellungen** wählst du 28 oder 126 Fahrstufen und die Ziel-MAC. Beides bleibt gespeichert. Nach 30 Minuten ohne Bedienung, mit beiden Loks im Stand, schläft das Gerät. Jeder Taster weckt es.
 
+## Liste von der Zentrale
+
+Loks und Weichen kommen per ESP-NOW von der Zentrale und liegen im NVS der Steuereinheit. Beim Einschalten und danach
+alle 10 Sekunden fragt sie nach Änderungen. Eine neue Liste wird übernommen, sobald keine Lok aktiv und kein Menü offen ist.
+Loks legst du in Home Assistant oder auf der Handyseite an, Weichen auf der Handyseite der Zentrale. Die ersten zwei
+Funktionen einer Lok sind die Favoriten. Eine SD-Karte wird nicht mehr gebraucht.
+
+## Nothalt
+
+Encoder-Taster eine Sekunde halten: alle Loks halten an. Danach das Poti in die Mitte drehen und die Lok neu aktivieren.
+
 ## Fehlersuche
 
 | Problem | Prüfen |
 |---|---|
-| Display zeigt „SD-Fehler“ | SD-Karte, Dateinamen, Verdrahtung |
+| Display zeigt nur `/` | Zentrale an? Loks dort angelegt? Ziel-MAC und Kanal 1 |
 | Zentrale reagiert nicht | Ziel-MAC, WLAN-Kanal 1 |
-| Lok fährt nicht | Lok-Aktiv-Taster gedrückt, Adresse in der CSV-Datei |
+| Lok fährt nicht | Lok-Aktiv-Taster gedrückt, Adresse der Lok in der Zentrale |
 
 ## Zugehörige Projekte
 

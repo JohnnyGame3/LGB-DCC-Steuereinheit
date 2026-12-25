@@ -1,5 +1,6 @@
 #include "InputVerarbeitung.h"
 #include "Schlafen.h"
+#include "Liste.h"
 #include <Preferences.h>   // ← NEU
 
 bool imAuswahlMenue = false; 
@@ -177,10 +178,35 @@ int PotiEinlesen(int pin)
 
 
 
+// Encoder-Taster lange halten = Nothalt für alle Loks
+static bool nothaltSperre = false;
+static const unsigned long NOTHALT_MS = 1000;
+
+static void NothaltPruefen()
+{
+  static unsigned long seit = 0;
+  static bool ausgeloest = false;
+
+  if (digitalRead(ROTARY_ENCODER_BUTTON_PIN) != LOW) { seit = 0; ausgeloest = false; }
+  else if (!seit) seit = millis();
+  else if (!ausgeloest && millis() - seit >= NOTHALT_MS)
+  {
+    ausgeloest = true;
+    NothaltSenden();
+    geschwLok1 = geschwLok2 = 0;
+    geschwLok1Aktiv = geschwLok2Aktiv = false;
+    nothaltSperre = true;
+    imAuswahlMenue = false;            // ein durch den Druck geöffnetes Menü schließen
+    tasterLokAktivGedrueckt = true;    // Loknamen neu zeichnen (nicht mehr grün)
+  }
+  if (nothaltSperre && geschwAktuell == 0) nothaltSperre = false;
+}
+
 #pragma region // Loks Geschwindigkeit
 // Hilfsfunktion zum Setzen von Geschwindigkeit und Richtung
 void UpdateLok(int &geschwLok, bool &geschwLokAktiv, bool &lokRichtung, int lokAdresse[1], LOK &lok, int geschwAktuell) 
 {
+  if (nothaltSperre) return;    // nach Nothalt erst das Poti in die Mitte drehen
   if((geschwLok != geschwAktuell) && (geschwLokAktiv == true)) // Wenn die Eingestellte Geschwindigkeit sich verändert hat und die Lok Aktiv gewählt wurde
   {
     geschwLok = geschwAktuell;  // Setzt die Geschwindigkeit der Lok auf die Aktuelle geschwindigkeit
@@ -241,6 +267,8 @@ void EingabeErkennen()
   geschwAktuell = PotiEinlesen(POTI); // Poti wert wird eingelesen und in -28 bis 28 umgewandelt
   
   SchlafenPruefen();      // neu
+  NothaltPruefen();
+  ListeTick();
 
   #pragma region // Weichen
   ToggleWeiche(w1s, weiche1, weicheIntArray[w1], TASTER_W1, 0);   // Weiche 1

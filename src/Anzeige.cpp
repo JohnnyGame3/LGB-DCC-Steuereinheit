@@ -252,7 +252,7 @@ void StandardAnzeige()
 
   StandardAnzeigeVorZeichnen();
 
-  while (imAuswahlMenue == false)
+  while (imAuswahlMenue == false && !ListeBereit())
   {
 
     MenueRad();
@@ -477,6 +477,8 @@ int ZusatzAendern(int lokNr, int arrayNr)
 // Methode um Destzustellen ob man im Auswahlmenü ist oder nicht 
 void DisplayAnzeignAuswahl()
 {
+  ListeAnwenden();      // neue Liste von der Zentrale übernehmen, danach wird alles neu gezeichnet
+
   if((auswahlHauptAnzeige != -1) && (imAuswahlMenue == true)) // Hier muss noch etwas für den Encoder Taster rein
   {
     switch (auswahlHauptAnzeige)

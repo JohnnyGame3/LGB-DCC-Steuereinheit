@@ -4,6 +4,7 @@
 #include "InputVerarbeitung.h"
 #include "Anzeige.h"
 #include "Schlafen.h"
+#include "Liste.h"
 #include <esp_system.h>
 
 
@@ -57,19 +58,12 @@ void setup()
   pinMode(TASTER_LOK2_AKTIV, INPUT_PULLUP);
   pinMode(POTI, INPUT_PULLUP);
 
-  // Beide SPI-Geräte erst mal "abwählen"
+  // Display abwählen. Ein noch eingebautes SD-Modul bleibt dauerhaft abgewählt.
   pinMode(TFT_CS, OUTPUT); digitalWrite(TFT_CS, HIGH);
   pinMode(SD_CS, OUTPUT);  digitalWrite(SD_CS, HIGH);
 
-  SPI.begin(TFT_SCK, SD_MISO, TFT_MOSI, -1);   // Pins explizit, für alle SPI-Geräte
+  SPI.begin(TFT_SCK, -1, TFT_MOSI, -1);        // nur noch das Display am SPI-Bus
   delay(300);                                  // Versorgung stabilisieren lassen
-
-  bool sdOk = SetupSD();
-  //Serial.printf("SD: %s\n", sdOk ? "ok" : "FEHLER");
-  if (sdOk) { SDLokEinlesen(); SDWeicheEinlesen(); }
-  StandardWerteSetzen();                       // füllt nur, was fehlt
-  //Serial.printf("Loks: %d, Weichen: %d\n", lokZeilenAnzahl, weichenAnzahl);
-  DisableSD();
 
   SetupDisplay();                              // Display nach dem SD-Zugriff nochmal frisch initialisieren
 
@@ -81,6 +75,8 @@ void setup()
 
   SetupESP_NOW();                              // jetzt VOR den Tasks
   //Serial.println("ESP-NOW ok");
+
+  ListeLaden();             // Loks und Weichen aus dem NVS, abgeglichen mit der Zentrale
 
   SetupSchlafen();          // direkt vor den CreateTask-Aufrufen
 
