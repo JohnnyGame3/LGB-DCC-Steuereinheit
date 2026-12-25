@@ -263,7 +263,7 @@ void StandardAnzeige()
       {
         DruckeTextMitFarbe(15, Y_WEICHE_NAME, weicheCharArray[w1], auswahlHauptAnzeige == 5); 
 
-        DruckeTextMitFarbe((80*3)+18, Y_WEICHE_NAME, weicheCharArray[w2], auswahlHauptAnzeige == 2); 
+        DruckeTextMitFarbe((80*3)+14, Y_WEICHE_NAME, weicheCharArray[w2], auswahlHauptAnzeige == 2); 
 
         radInaktivEinzelAktualisierung = false;
       }

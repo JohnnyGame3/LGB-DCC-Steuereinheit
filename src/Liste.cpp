@@ -8,7 +8,7 @@ static const int SPALTEN = MAX_SPALTEN_LOK / 2;       // Name + 15 Funktionen
 static const int FUNKTIONEN = 13;                     // mehr zeigt das Zusatz-Menü nicht an
 static const int LOK_ZEILEN = 24;                     // Leerzeile + Loks der Zentrale
 static const int WEICHEN = 44;
-static const int TEXT = 32;
+static const int TEXT = 11+1;                         // höchstens 11 Zeichen je Name (+ Endezeichen)
 static const uint32_t ABFRAGE_MS = 10000;             // so oft wird nach Änderungen gefragt
 static const char *LEER = "/";
 
